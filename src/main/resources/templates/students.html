@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Information System</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="brand-mark">SIS</span>
+                <div>
+                    <h1>Student Hub</h1>
+                    <p>Academic overview</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a class="nav-link active" href="#">Students</a>
+                <a class="nav-link" href="#">Departments</a>
+                <a class="nav-link" href="#">Reports</a>
+                <a class="nav-link" href="#">Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Spring Boot SIS</p>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="page-header">
+                <div>
+                    <h2>Student Information System</h2>
+                    <p>Manage student records, performance, and academic profiles.</p>
+                </div>
+                <button class="primary-btn" type="button">Export Report</button>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <p class="stat-label">Total Students</p>
+                    <h3 th:text="${totalStudents}">0</h3>
+                    <span class="stat-sub">Active enrollments</span>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label">Average GPA</p>
+                    <h3 th:text="${#numbers.formatDecimal(avgGpa, 1, 2)}">0.00</h3>
+                    <span class="stat-sub">Current semester</span>
+                </div>
+                <div class="stat-card accent">
+                    <p class="stat-label">Data Health</p>
+                    <h3>98%</h3>
+                    <span class="stat-sub">Verified records</span>
+                </div>
+            </section>
+
+            <section class="content-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>New Student</h3>
+                        <p>Add a student profile to the system.</p>
+                    </div>
+                    <form class="form-grid" th:action="@{/students}" th:object="${student}" method="post">
+                        <label>
+                            Student ID
+                            <input type="text" th:field="*{studentId}" placeholder="STU-1005" required />
+                        </label>
+                        <label>
+                            First name
+                            <input type="text" th:field="*{firstName}" placeholder="Ella" required />
+                        </label>
+                        <label>
+                            Last name
+                            <input type="text" th:field="*{lastName}" placeholder="Brown" required />
+                        </label>
+                        <label>
+                            Email
+                            <input type="email" th:field="*{email}" placeholder="ella.brown@example.edu" required />
+                        </label>
+                        <label>
+                            Department
+                            <input type="text" th:field="*{department}" placeholder="Computer Science" required />
+                        </label>
+                        <label>
+                            Year
+                            <input type="number" min="1" max="5" th:field="*{year}" placeholder="2" required />
+                        </label>
+                        <label>
+                            GPA
+                            <input type="number" min="0" max="4" step="0.01" th:field="*{gpa}" placeholder="3.80" required />
+                        </label>
+                        <button class="primary-btn" type="submit">Save Student</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Student Directory</h3>
+                        <p>Review and update existing students.</p>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Year</th>
+                                    <th>GPA</th>
+                                    <th>Email</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="student : ${students}">
+                                    <td th:text="${student.studentId}">STU-0000</td>
+                                    <td>
+                                        <div class="name-stack">
+                                            <strong th:text="${student.firstName + ' ' + student.lastName}">Student Name</strong>
+                                            <span>Profile</span>
+                                        </div>
+                                    </td>
+                                    <td th:text="${student.department}">Department</td>
+                                    <td th:text="${student.year}">1</td>
+                                    <td th:text="${#numbers.formatDecimal(student.gpa, 1, 2)}">3.50</td>
+                                    <td th:text="${student.email}">student@example.edu</td>
+                                    <td class="actions">
+                                        <a class="ghost-btn" th:href="@{/students/{id}/edit(id=${student.id})}">Edit</a>
+                                        <form th:action="@{/students/{id}/delete(id=${student.id})}" method="post">
+                                            <button class="danger-btn" type="submit">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+</body>
+</html>
